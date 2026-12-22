@@ -19,6 +19,15 @@ export default function App() {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState("Home");
+  const [range, setRange] = useState("All");
+  const [query, setQuery] = useState("");
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem("theme") ?? "dark"; } catch { return "dark"; }
+  });
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem("theme", theme); } catch { /* storage blocked */ }
+  }, [theme]);
 
   const load = () => api<Task[]>("/tasks").then(setTasks).catch(e => setStatus(e.message));
   useEffect(() => { load(); }, []);
@@ -42,6 +51,11 @@ export default function App() {
 
   const card = (t: Task) => (
       <li key={t.id}>
+        <div className="pills">
+        <span className={t.done ? "green" : t.due && t.due < today ? "red" : "amber"}>
+          {t.done ? "Done" : t.due && t.due < today ? "Overdue" : unclear(t) ? "Needs details" : "Open"}</span>
+          <span>{t.priority} priority</span>
+        </div>
         <label><input type="checkbox" checked={t.done} onChange={() => save(t, { done: !t.done })} />
           <span className={t.done ? "done" : ""}>{t.title}</span></label>
         <div className="meta">
@@ -49,7 +63,6 @@ export default function App() {
                  onBlur={e => e.target.value !== t.owner && save(t, { owner: e.target.value })} />
           <input aria-label="Due date" type="date" value={t.due ?? ""}
                  onChange={e => save(t, { due: e.target.value || null })} />
-          <span>{reason(t)}</span>
         </div>
         <q>{t.quote}</q>
         {!t.verified && <small>Quote not found word for word. Check this one.</small>}
@@ -70,6 +83,14 @@ export default function App() {
     Home: open, "Needs details": tasks.filter(unclear), Done: tasks.filter(t => t.done),
   };
 
+  const weekEnd = week[6].key;
+  const inRange = (t: Task) => range === "All" ? true :
+      range === "Today" ? !!t.due && t.due <= today :
+          range === "This week" ? !!t.due && t.due <= weekEnd : !t.due || t.due > weekEnd;
+  const shown = views[view].filter(t => inRange(t) &&
+      `${t.title} ${t.owner}`.toLowerCase().includes(query.toLowerCase()));
+  const dueToday = open.filter(t => t.due === today);
+
   return (
       <div className="app">
         <nav>
@@ -78,8 +99,20 @@ export default function App() {
               <button key={name} aria-pressed={view === name} onClick={() => setView(name)}>
                 {name} <span>{list.length}</span></button>
           ))}
+          <div className="next">
+            <small>Do this next</small>
+            <p>{open[0]?.title ?? "Nothing waiting"}</p>
+            {open[0] && <small>{reason(open[0])}</small>}
+          </div>
         </nav>
         <main>
+          <header>
+            <input type="search" aria-label="Search tasks" placeholder="Search tasks or owners"
+                   value={query} onChange={e => setQuery(e.target.value)} />
+            <button role="switch" aria-checked={theme === "light"}
+                    onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+              {theme === "dark" ? "☀ Light mode" : "☾ Dark mode"}</button>
+          </header>
           {view === "Home" && <div className="grid">
             <section className="card">
               <h2>Progress</h2>
@@ -87,15 +120,15 @@ export default function App() {
               <div className="bar"><i style={{ width: `${percent}%` }} /></div>
               <p>{done} of {tasks.length} done</p>
             </section>
-            <section className="card hot">
-              <h2>Do this next</h2>
-              <p className="next">{open[0]?.title ?? "Nothing waiting"}</p>
-              {open[0] && <p>{reason(open[0])}</p>}
+            <section className="card">
+              <h2>Due today</h2>
+              <b className="big">{dueToday.length}</b>
+              <p>{dueToday.filter(t => t.priority === "high").length} high priority</p>
             </section>
             <section className="card">
-              <h2>Due in the next 7 days</h2>
+              <h2>Next 7 days</h2>
               <div className="week">{week.map(d => (
-                  <div key={d.key}><b>{d.count}</b><i style={{ height: `${8 + (d.count / most) * 72}px` }} />{d.day}</div>
+                  <div key={d.key}><b>{d.count}</b><i style={{ height: `${8 + (d.count / most) * 48}px` }} />{d.day}</div>
               ))}</div>
             </section>
             <section className="card wide">
@@ -109,8 +142,12 @@ export default function App() {
             </section>
           </div>}
           <p role="status">{status}</p>
-          <h1>{view === "Home" ? "Open tasks" : view}</h1>
-          {views[view].length ? <ul>{views[view].map(card)}</ul> : <p>Nothing here yet.</p>}
+          <div className="heading">
+            <h1>{view === "Home" ? "My tasks" : view}</h1>
+            <div>{["All", "Today", "This week", "Backlog"].map(r =>
+                <button key={r} aria-pressed={range === r} onClick={() => setRange(r)}>{r}</button>)}</div>
+          </div>
+          {shown.length ? <ul>{shown.map(card)}</ul> : <p>No tasks match this view.</p>}
         </main>
       </div>
   );
