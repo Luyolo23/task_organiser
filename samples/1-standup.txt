@@ -1,0 +1,1 @@
+Standup. Thandi will fix the login bug by Friday. I still need to update the README. Someone should email the client.
