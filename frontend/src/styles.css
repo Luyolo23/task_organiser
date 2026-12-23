@@ -48,3 +48,18 @@ nav .next small { color: var(--muted); }
 nav .next p { margin: .3rem 0; }
 .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 56rem) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Sidebar */
+.app { grid-template-columns: 16rem minmax(0, 1fr); max-width: none; padding: 0; gap: 0; min-height: 100vh; }
+main { padding: 1.5rem 2rem; min-width: 0; }
+nav { top: 0; height: 100vh; align-self: start; border-radius: 0; border-right: 1px solid var(--line); padding: 1.5rem 1rem; gap: .35rem; }
+nav strong { display: flex; align-items: center; gap: .65rem; font-size: 1.15rem; padding: 0 .5rem; margin-bottom: 1.25rem; }
+nav strong i { width: 1.1rem; height: 1.1rem; border-radius: .35rem; background: var(--text); }
+nav > button, nav > button:not(.primary):not([aria-pressed=true]) { justify-content: flex-start; align-items: center; gap: .8rem; border: 0; border-radius: .7rem; padding: .75rem .9rem; background: transparent; color: var(--muted); }
+nav > button[aria-pressed=true] { background: var(--line); color: var(--text); }
+nav > button span { margin-left: auto; font-size: .8rem; }
+nav svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+nav .next { margin-top: auto; }
+nav .next p { font-weight: 600; }
+nav .next button { display: block; width: 100%; margin-top: .75rem; background: var(--line); border: 0; }
+@media (max-width: 56rem) { .app { grid-template-columns: minmax(0, 1fr); } nav { position: static; height: auto; border-right: 0; } main { padding: 1rem; } }

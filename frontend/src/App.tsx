@@ -3,6 +3,12 @@ import { useEffect, useState } from "react";
 type Task = { id: number; title: string; owner: string; due: string | null; priority: string;
   quote: string; verified: boolean; done: boolean; summary: string };
 
+const icons: Record<string, string> = {
+  Home: "M3 11l9-8 9 8v10h-6v-6H9v6H3z",
+  "Needs details": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v6M12 17v.01",
+  Done: "M4 12l5 5L20 6",
+};
+
 const today = new Date().toLocaleDateString("en-CA");
 
 async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
@@ -94,15 +100,17 @@ export default function App() {
   return (
       <div className="app">
         <nav>
-          <strong>Never Guess</strong>
+          <strong><i />Never Guess</strong>
           {Object.entries(views).map(([name, list]) => (
               <button key={name} aria-pressed={view === name} onClick={() => setView(name)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[name]} /></svg>
                 {name} <span>{list.length}</span></button>
           ))}
           <div className="next">
             <small>Do this next</small>
             <p>{open[0]?.title ?? "Nothing waiting"}</p>
-            {open[0] && <small>{reason(open[0])}</small>}
+            {open[0] && <><small>{reason(open[0])}</small>
+              <button onClick={() => save(open[0], { done: true })}>Mark done</button></>}
           </div>
         </nav>
         <main>
