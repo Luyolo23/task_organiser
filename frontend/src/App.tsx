@@ -13,11 +13,15 @@ const icons: Record<string, string> = {
 };
 
 const today = new Date().toLocaleDateString("en-CA");
+const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
 
 async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-  const res = await fetch("/api" + path, { method,
+  const res = await fetch(API_BASE + "/api" + path, { method,
     headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
-  if (!res.ok) throw new Error("That didn't work. Check the backend terminal for the reason.");
+  if (!res.ok) {
+    const error = await res.json().catch(() => null);
+    throw new Error(error?.message || `Request failed (${res.status}). Please try again.`);
+  }
   return res.json();
 }
 

@@ -27,6 +27,11 @@ public class ApiController {
         this.gemini = gemini; this.tasks = tasks; this.notes = notes;
     }
 
+    @GetMapping("/health")
+    java.util.Map<String, String> health() {
+        return java.util.Map.of("status", "ok");
+    }
+
     @GetMapping("/tasks")
     List<Task> list() {
         return sortForDisplay(tasks.findAll());
