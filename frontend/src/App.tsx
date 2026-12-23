@@ -106,7 +106,7 @@ export default function App() {
   const inRange = (t: Task) => range === "All" ? true :
       range === "Today" ? !!t.due && t.due <= today :
           range === "This week" ? !!t.due && t.due <= weekEnd : !t.due || t.due > weekEnd;
-  const shown = views[view].filter(t => inRange(t) &&
+  const shown = (views[view] ?? []).filter(t => inRange(t) &&
       `${t.title} ${t.owner}`.toLowerCase().includes(query.toLowerCase()));
   const dueToday = open.filter(t => t.due === today);
 
