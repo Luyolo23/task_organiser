@@ -1,8 +1,7 @@
-# NextStep — an AI organiser
+# NextStep - an AI organiser
 
 NextStep turns messy notes into a short summary and a list of action items, then keeps every action item in one place so you can see what is due, what is done and what to do next.
 
-It was built for the Innoverse Junior Developer mini project.
 
 ## What it does
 
