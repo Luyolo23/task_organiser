@@ -54,6 +54,40 @@ To check the frontend type-checks and builds:
 cd frontend && npm run build
 ```
 
+## Deployment
+
+The deployed setup is:
+
+- **Backend:** Render Web Service (Docker, from `backend/Dockerfile`)
+- **Database:** Neon Postgres
+- **Frontend:** Vercel static site (Vite, from `frontend/`)
+
+### Backend on Render
+
+- Root Directory: `backend`
+- Runtime: Docker
+- Dockerfile Path: `Dockerfile`
+- Health Check Path: `/api/health`
+- Environment variables:
+  - `GEMINI_API_KEY` (secret)
+  - `GEMINI_MODEL=gemini-3.5-flash-lite`
+  - `SPRING_DATASOURCE_URL=jdbc:postgresql://<neon-host>/<database>?sslmode=require`
+  - `SPRING_DATASOURCE_USERNAME=<neon-user>`
+  - `SPRING_DATASOURCE_PASSWORD=<neon-password>`
+  - `CORS_ORIGINS=https://<your-vercel-app>.vercel.app`
+
+`server.port` reads Render's `PORT` automatically. Locally, when those env vars are unset, the app still uses H2 at `backend/data/`.
+
+### Frontend on Vercel
+
+- Root Directory: `frontend`
+- Framework Preset: Vite
+- Build Command: `npm run build`
+- Output Directory: `dist`
+- Environment variable: `VITE_API_URL=https://<your-render-service>.onrender.com` (no trailing slash)
+
+Vite bakes `VITE_API_URL` in at build time, so redeploy the frontend after changing it. Locally it is unset and the Vite proxy sends `/api` to `localhost:8080` as before.
+
 ### Testing with the sample notes
 
 Paste each file in `samples/` into the "Add notes" box. These were tested with the notes date set to **23 December 2026**:
