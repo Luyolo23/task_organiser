@@ -2,11 +2,14 @@ import { useEffect, useState } from "react";
 
 type Task = { id: number; title: string; owner: string; due: string | null; priority: string;
   quote: string; verified: boolean; done: boolean; summary: string };
+type Note = { id: number; date: string; summary: string; text: string };
+type Added = { note: Note; tasks: Task[] };
 
 const icons: Record<string, string> = {
   Home: "M3 11l9-8 9 8v10h-6v-6H9v6H3z",
   "Needs details": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v6M12 17v.01",
   Done: "M4 12l5 5L20 6",
+  Notes: "M4 5h16M4 12h16M4 19h10",
 };
 
 const today = new Date().toLocaleDateString("en-CA");
@@ -20,6 +23,7 @@ async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> 
 
 export default function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [notes, setNotes] = useState<Note[]>([]);
   const [text, setText] = useState("");
   const [date, setDate] = useState(today);
   const [status, setStatus] = useState("");
@@ -35,14 +39,17 @@ export default function App() {
     try { localStorage.setItem("theme", theme); } catch { /* storage blocked */ }
   }, [theme]);
 
-  const load = () => api<Task[]>("/tasks").then(setTasks).catch(e => setStatus(e.message));
+  const load = () => Promise.all([api<Task[]>("/tasks"), api<Note[]>("/notes")])
+      .then(([t, n]) => { setTasks(t); setNotes(n); }).catch(e => setStatus(e.message));
   useEffect(() => { load(); }, []);
 
   async function organise() {
     setBusy(true); setStatus("Reading your notes…");
     try {
-      const added = await api<Task[]>("/notes", "POST", { text, date });
-      setStatus(added.length ? `${added[0].summary} (${added.length} added)` : "No action items found.");
+      const added = await api<Added>("/notes", "POST", { text, date });
+      setStatus(added.tasks.length
+          ? `${added.note.summary} (${added.tasks.length} action item${added.tasks.length === 1 ? "" : "s"} added)`
+          : `${added.note.summary} (no action items found)`);
       setText(""); await load();
     } catch (e) { setStatus((e as Error).message); }
     setBusy(false);
@@ -71,7 +78,7 @@ export default function App() {
                  onChange={e => save(t, { due: e.target.value || null })} />
         </div>
         <q>{t.quote}</q>
-        {!t.verified && <small>Quote not found word for word. Check this one.</small>}
+        {!t.verified && <small>{t.quote ? "Quote not found word for word. Check this one." : "No source quote. Check this one."}</small>}
       </li>
   );
 
@@ -106,6 +113,9 @@ export default function App() {
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[name]} /></svg>
                 {name} <span>{list.length}</span></button>
           ))}
+          <button aria-pressed={view === "Notes"} onClick={() => setView("Notes")}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons.Notes} /></svg>
+            Notes <span>{notes.length}</span></button>
           <div className="next">
             <small>Do this next</small>
             <p>{open[0]?.title ?? "Nothing waiting"}</p>
@@ -150,12 +160,23 @@ export default function App() {
             </section>
           </div>}
           <p role="status">{status}</p>
-          <div className="heading">
-            <h1>{view === "Home" ? "My tasks" : view}</h1>
-            <div>{["All", "Today", "This week", "Backlog"].map(r =>
-                <button key={r} aria-pressed={range === r} onClick={() => setRange(r)}>{r}</button>)}</div>
-          </div>
-          {shown.length ? <ul>{shown.map(card)}</ul> : <p>No tasks match this view.</p>}
+          {view === "Notes" ? <>
+            <div className="heading"><h1>Saved notes</h1></div>
+            {notes.length ? <ul>{notes.map(n => (
+                <li key={n.id}>
+                  <div className="pills"><span>{n.date}</span></div>
+                  <strong>{n.summary}</strong>
+                  <details><summary>Original notes</summary><pre>{n.text}</pre></details>
+                </li>
+            ))}</ul> : <p>No notes saved yet. Add some on the Home page.</p>}
+          </> : <>
+            <div className="heading">
+              <h1>{view === "Home" ? "My tasks" : view}</h1>
+              <div>{["All", "Today", "This week", "Backlog"].map(r =>
+                  <button key={r} aria-pressed={range === r} onClick={() => setRange(r)}>{r}</button>)}</div>
+            </div>
+            {shown.length ? <ul>{shown.map(card)}</ul> : <p>No tasks match this view.</p>}
+          </>}
         </main>
       </div>
   );
