@@ -64,13 +64,15 @@ export default function App() {
 
   const card = (t: Task) => (
       <li key={t.id}>
-        <div className="pills">
-        <span className={t.done ? "green" : t.due && t.due < today ? "red" : "amber"}>
-          {t.done ? "Done" : t.due && t.due < today ? "Overdue" : unclear(t) ? "Needs details" : "Open"}</span>
-          <span>{t.priority} priority</span>
+        <div className="task-top">
+          <label><input type="checkbox" checked={t.done} onChange={() => save(t, { done: !t.done })} />
+            <span className={t.done ? "done" : ""}>{t.title}</span></label>
+          <div className="pills">
+            <span className={t.done ? "green" : t.due && t.due < today ? "red" : "amber"}>
+              {t.done ? "Done" : t.due && t.due < today ? "Overdue" : unclear(t) ? "Needs details" : "Open"}</span>
+            <span>{t.priority} priority</span>
+          </div>
         </div>
-        <label><input type="checkbox" checked={t.done} onChange={() => save(t, { done: !t.done })} />
-          <span className={t.done ? "done" : ""}>{t.title}</span></label>
         <div className="meta">
           <input aria-label="Owner" placeholder="Who owns this?" defaultValue={t.owner}
                  onBlur={e => e.target.value !== t.owner && save(t, { owner: e.target.value })} />
@@ -107,7 +109,7 @@ export default function App() {
   return (
       <div className="app">
         <nav>
-          <strong><i />Never Guess</strong>
+          <strong><i />NextStep</strong>
           {Object.entries(views).map(([name, list]) => (
               <button key={name} aria-pressed={view === name} onClick={() => setView(name)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[name]} /></svg>

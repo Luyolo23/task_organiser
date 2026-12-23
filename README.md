@@ -1,6 +1,6 @@
-# Never Guess — an AI organiser
+# NextStep — an AI organiser
 
-Never Guess turns messy notes into a short summary and a list of action items, then keeps every action item in one place so you can see what is due, what is done and what to do next.
+NextStep turns messy notes into a short summary and a list of action items, then keeps every action item in one place so you can see what is due, what is done and what to do next.
 
 It was built for the Innoverse Junior Developer mini project.
 
@@ -13,6 +13,7 @@ It was built for the Innoverse Junior Developer mini project.
 - **Saves every note, including ones with no actions.** Summaries are stored per note, not just per task, and the Notes view lists saved summaries and the original text.
 - **Organises for you.** Open tasks are sorted by due date (overdue/earliest first, no date last), then by priority (high, medium, low), with done tasks at the end. "Do this next" shows the first open task and why it is next.
 - **Filters and search.** Filter by All, Today, This week or Backlog; search task titles and owners; switch light/dark mode.
+- **Works on any screen.** The layout adapts from a desktop sidebar to a compact top navigation on tablets and phones, with wrapping task cards, controls and charts.
 
 ## How to run it
 
@@ -66,7 +67,7 @@ Paste each file in `samples/` into the "Add notes" box. These were tested with t
 ## Decisions and why
 
 - **The AI extracts; Java code sorts.** The model is good at reading messy text and bad at consistent ordering or remembering rules. Keeping ranking, filtering, quote checking and completion in Java makes the ordering predictable and testable.
-- **Never guess owners or dates.** The prompt tells the model to return an empty string when the notes do not say. Blank items go to "Needs details" instead of inventing an owner or deadline. This is also the name of the app.
+- **Never guess owners or dates.** The prompt tells the model to return an empty string when the notes do not say. Blank items go to "Needs details" instead of inventing an owner or deadline.
 - **Relative dates are anchored to the note date.** The backend sends the note date and its weekday in the prompt, and tells the model any named weekday's date must match that weekday. The note date is chosen in the UI because "Friday" means something different depending on when the notes were written.
 - **Latest decision wins.** The prompt tells the model that if a deadline is corrected later in the notes, only the latest one should be used. It also asks for separate items when the notes give different deliverables with different dates.
 - **Quotes are checked, not trusted.** The model must copy a supporting quote exactly. `QuoteCheck` verifies it against the note (ignoring whitespace differences) and the UI warns when it fails, so the user can quickly spot a hallucinated or altered item.
