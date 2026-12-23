@@ -7,6 +7,7 @@ import java.time.LocalDate;
 public class Task {
     @Id @GeneratedValue public Long id;
     @Column(length = 1000) public String title;
+    public Long noteId;
     public String owner;
     public LocalDate due;
     public String priority;
